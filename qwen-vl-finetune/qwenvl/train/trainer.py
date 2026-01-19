@@ -16,7 +16,9 @@ from transformers.models.qwen2_5_vl.modeling_qwen2_5_vl import (
     Qwen2_5_VisionTransformerPretrainedModel,
     Qwen2_5_VLModel,
 )
+
 from transformers.models.qwen3_vl.modeling_qwen3_vl import (
+# from qwenvl.modeling_qwen3_vl import (
     Qwen3VLVisionModel,
     Qwen3VLModel,
     apply_rotary_pos_emb,

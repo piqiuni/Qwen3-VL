@@ -1,0 +1,153 @@
+qwen-vl-finetune/output*
+qwen-vl-finetune/wandb
+qwen-vl-finetune/logs
+
+
+# ==========================
+# Python 核心忽略规则
+# ==========================
+# 字节码文件（Python 编译产物）
+__pycache__/
+*.py[cod]
+*$py.class
+
+# 分布式版本（如 PyInstaller 打包产物）
+*.egg-info/
+.dist-info/
+.build/
+dist/
+build/
+*.egg
+*.whl
+*.so  # C 扩展编译产物
+*.pyd  # Windows 平台 C 扩展
+
+# 虚拟环境（关键！避免提交本地依赖）
+venv/
+env/
+ENV/
+.venv/
+*.env
+.env.local
+.env.*.local
+
+# 缓存与日志
+__pypackages__/
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.nosetests.xml
+coverage.xml
+*.cover
+*.log
+logs/
+.pylint.d/
+.flake8.cache
+
+# 依赖清单（可选：若使用 pipenv/poetry，可保留 Pipfile.lock/poetry.lock）
+# requirements.txt （如果是项目依赖，建议保留；本地生成的则忽略）
+# Pipfile.lock （建议纳入版本控制，确保依赖一致性）
+# poetry.lock （建议纳入版本控制）
+
+# Jupyter Notebook 临时文件
+.ipynb_checkpoints/
+*.ipynb~
+Untitled*.ipynb
+
+# ==========================
+# 操作系统相关
+# ==========================
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+*.swp
+*.swo
+
+# Mac
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+*.zip *.zip.*  # 避免误提交压缩包
+
+# Linux
+*~
+.nfs*
+
+# ==========================
+# 开发工具/IDE 相关
+# ==========================
+# VS Code
+.vscode/
+!.vscode/settings.json  # 可选：保留共享配置
+!.vscode/extensions.json
+!.vscode/tasks.json
+!.vscode/launch.json
+*.code-workspace
+
+# PyCharm/IntelliJ
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+!.idea/codeStyles/
+!.idea/inspectionProfiles/  # 可选：保留代码风格配置
+
+# Sublime Text
+*.sublime-*
+.DS_Store
+
+# Vim
+*.swp
+*.swo
+.*.swp
+.*.swo
+
+# Atom
+.atom/
+*.tmp
+
+# Eclipse
+.classpath
+.project
+.settings/
+
+# ==========================
+# 框架/库 特定规则
+# ==========================
+# Django
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+media/
+static/
+.env
+.venv
+django_debug.log
+
+# Flask
+instance/
+.webassets-cache/
+.env
+.flaskenv
+
+# FastAPI
+*.pyc
+.env
+.venv
+docs/_build/
+
+# TensorFlow/PyTorch
+*.h5
+*.pth
+*.pt
+*.ckpt
+tensorboard/
+wandb/

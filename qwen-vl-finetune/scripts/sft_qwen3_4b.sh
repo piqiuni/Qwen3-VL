@@ -1,33 +1,44 @@
 #!/bin/bash
 
 # Distributed training configuration
+NPROC_PER_NODE=$(nvidia-smi --list-gpus | wc -l)
 MASTER_ADDR=${MASTER_ADDR:-"127.0.0.1"}
 MASTER_PORT=${MASTER_PORT:-$(shuf -i 20001-29999 -n 1)}
 NNODES=${WORLD_SIZE:-1}
 
 # DeepSpeed configuration
-deepspeed=./scripts/zero3.json
+deepspeed=./scripts/zero2.json
 
 # Model configuration
-llm=Qwen/Qwen3-VL-4B-Instruct  # Using HuggingFace model ID
+# llm=/home/ldl/geo_vla/Qwen3-VL-4B-Instruct
+# llm=/home/ldl/geo_vla/Qwen3-VL-4B-Instruct_new_token
+llm=/home/ldl/geo_vla/Qwen3-VL-4B-Instruct_coord_tokens
+
 
 # Training hyperparameters
 lr=1e-5
-batch_size=4
+batch_size=1
 grad_accum_steps=4
+num_train_epochs=3
 
 # Training entry point
 entry_file=qwenvl/train/train_qwen.py
 
+# Parameter name
+param_name=3_4b_${num_train_epochs}e_${batch_size}ba_${grad_accum_steps}gb_${lr}lr_wost
+
 # Dataset configuration (replace with public dataset names)
-datasets=public_dataset1,public_dataset2
+datasets="test_img"
+datasets="gmap_routes_shanghai"
+# datasets="gmap_desc_shanghai"
 
 # Output configuration
-run_name="qwen3vl"
-output_dir=./output
+run_name="qwen3vl_sft_$(date +%Y%m%d_%H%M%S)"
+output_dir=./output_${param_name}
 
 # Training arguments
 args="
+    --lora_enable False \
     --deepspeed ${deepspeed} \
     --model_name_or_path "${llm}" \
     --dataset_use ${datasets} \
@@ -37,7 +48,7 @@ args="
     --tune_mm_llm True \
     --bf16 \
     --output_dir ${output_dir} \
-    --num_train_epochs 0.5 \
+    --num_train_epochs ${num_train_epochs} \
     --per_device_train_batch_size ${batch_size} \
     --per_device_eval_batch_size $((batch_size*2)) \
     --gradient_accumulation_steps ${grad_accum_steps} \

@@ -1,6 +1,21 @@
 import re
 
 # Define placeholders for dataset paths
+TEST_IMG = {
+    "annotation_path": "/home/ldl/geo_vla/Qwen3-VL/qwen-vl-finetune/demo/single_images.json",
+    "data_path": "/home/ldl/geo_vla/Qwen3-VL/qwen-vl-finetune",
+}
+
+GMap_routes_shanghai = {
+    "annotation_path": "/home/ldl/geo_vla/datasets/GMapRoutes/shanghai_300_vlm/data_all.json",
+    "data_path": "/home/ldl/geo_vla/datasets/GMapRoutes/shanghai_300",
+}
+
+GMap_desc_shanghai = {
+    "annotation_path": "/home/ldl/geo_vla/datasets/GMapRoutes/shanghai_300_des/data_all_desc.json",
+    "data_path": "/home/ldl/geo_vla/datasets/GMapRoutes/shanghai_300",
+}
+
 CAMBRIAN_737K = {
     "annotation_path": "PATH_TO_CAMBRIAN_737K_ANNOTATION",
     "data_path": "",
@@ -27,6 +42,9 @@ VIDEOCHATGPT = {
 }
 
 data_dict = {
+    "gmap_routes_shanghai": GMap_routes_shanghai,
+    "gmap_desc_shanghai": GMap_desc_shanghai,
+    "test_img": TEST_IMG,
     "cambrian_737k": CAMBRIAN_737K,
     "cambrian_737k_pack": CAMBRIAN_737K_PACK,
     "mp_doc": MP_DOC,

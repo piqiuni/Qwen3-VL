@@ -4,6 +4,19 @@
       "conversations": [
         {
           "from": "human",
+          "value": "<image>\nLocate house in this image and output the bbox coordinates in JSON format."
+        },
+        {
+          "from": "gpt",
+          "value": "{\n \"bbox_2d\": [135, 114, 1016, 672]\n}"
+        }
+      ]
+    },
+    {
+      "image": "demo/images/10095.png",
+      "conversations": [
+        {
+          "from": "human",
           "value": "Is the value of Favorable 38 in 2015?\n<image>"
         },
         {
@@ -37,5 +50,5 @@
           "value": "2014"
         }
       ]
-    },
+    }
 ]
