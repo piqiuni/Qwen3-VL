@@ -5,11 +5,17 @@ import torch
 import transformers
 from transformers import (
     Qwen3VLForConditionalGeneration,  
+    Qwen2_5_VLForConditionalGeneration
 )
 
 model_path = "/home/ldl/geo_vla/Qwen3-VL-4B-Instruct"
 parent_path = os.path.dirname(model_path)
 new_model_path = os.path.join(parent_path, "Qwen3-VL-4B-Instruct_coord_tokens")
+
+model_path = "/home/ldl/geo_vla/Qwen2.5-VL-7B-Instruct"
+parent_path = os.path.dirname(model_path)
+new_model_path = os.path.join(parent_path, "Qwen2.5-VL-7B-Instruct_coord_tokens")
+
 
 # 将model_path中全部文件复制到new_model_path
 if os.path.exists(new_model_path):
@@ -18,6 +24,7 @@ shutil.copytree(model_path, new_model_path)
 
 temp_tokenizer = transformers.AutoTokenizer.from_pretrained(model_path, trust_remote_code=True)
 new_tokens = ["<loc>", "</loc>", "<path>", "</path>"]
+new_tokens = ["<route>", "</route>"]
 num_added_tokens = temp_tokenizer.add_special_tokens({'additional_special_tokens': new_tokens})
 
 coord_tokens = [f"<bin_{i}>" for i in range(1001)]
@@ -25,7 +32,7 @@ coord_tokens = [f"<bin_{i}>" for i in range(1001)]
 num_added = temp_tokenizer.add_special_tokens({'additional_special_tokens': coord_tokens})
 
 
-model = Qwen3VLForConditionalGeneration.from_pretrained(
+model = Qwen2_5_VLForConditionalGeneration.from_pretrained(
             model_path,
             attn_implementation="flash_attention_2",
             dtype=(torch.bfloat16),

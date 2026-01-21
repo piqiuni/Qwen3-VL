@@ -10,13 +10,13 @@ NNODES=${WORLD_SIZE:-1}
 deepspeed=./scripts/zero2.json
 
 # Model configuration
-llm=/home/ldl/geo_vla/Qwen2.5-VL-7B-Instruct  # Using HuggingFace model ID
+llm=/home/ldl/geo_vla/Qwen2.5-VL-7B-Instruct_coord_tokens  # Using HuggingFace model ID
 
 # Training hyperparameters
 lr=2e-7
 batch_size=1
-grad_accum_steps=8
-num_train_epochs=3
+grad_accum_steps=16
+num_train_epochs=5
 
 # Training entry point
 entry_file=qwenvl/train/train_qwen.py
@@ -24,12 +24,20 @@ entry_file=qwenvl/train/train_qwen.py
 # Dataset configuration (replace with public dataset names)
 datasets="gmap_routes_shanghai"
 
-param_name=2.5_7b_${num_train_epochs}e_${batch_size}ba_${grad_accum_steps}gb_${lr}lr_wost
+param_name=2.5_7b_${num_train_epochs}e_${batch_size}ba_${grad_accum_steps}gb_${lr}lr_wst
 
 # Output configuration
 run_name="qwen2.5vl-7b-baseline"
-run_name="qwen2.5vl_7b_sft_$(date +%Y%m%d_%H%M%S)"
-output_dir=./output_${param_name}
+run_name="qwen2.5vl_7b_sft_${param_name}_$(date +%Y%m%d_%H%M%S)"
+output_dir=./outputs/output_${run_name}
+
+# Save config to output dir
+mkdir -p ${output_dir}
+cp $0 ${output_dir}/
+
+# Log file
+timestamp=$(date +%Y%m%d_%H%M%S)
+log_file=logs/train_log_$(hostname)_${run_name}.txt
 
 # Training arguments
 args="
@@ -37,7 +45,7 @@ args="
     --model_name_or_path "${llm}" \
     --dataset_use ${datasets} \
     --data_flatten True \
-    --tune_mm_vision False \
+    --tune_mm_vision True \
     --tune_mm_mlp True \
     --tune_mm_llm True \
     --bf16 \
@@ -68,4 +76,7 @@ args="
 torchrun --nproc_per_node=${NPROC_PER_NODE} \
          --master_addr=${MASTER_ADDR} \
          --master_port=${MASTER_PORT} \
-         ${entry_file} ${args}
+         ${entry_file} ${args} 2>&1 | tee ${log_file}
+
+# Copy log to output dir
+cp ${log_file} ${output_dir}/

@@ -10,9 +10,9 @@ NNODES=${WORLD_SIZE:-1}
 deepspeed=./scripts/zero2.json
 
 # Model configuration
-# llm=/home/ldl/geo_vla/Qwen3-VL-4B-Instruct
+llm=/home/ldl/geo_vla/Qwen3-VL-4B-Instruct
 # llm=/home/ldl/geo_vla/Qwen3-VL-4B-Instruct_new_token
-llm=/home/ldl/geo_vla/Qwen3-VL-4B-Instruct_coord_tokens
+# llm=/home/ldl/geo_vla/Qwen3-VL-4B-Instruct_coord_tokens
 
 
 # Training hyperparameters
@@ -33,8 +33,16 @@ datasets="gmap_routes_shanghai"
 # datasets="gmap_desc_shanghai"
 
 # Output configuration
-run_name="qwen3vl_sft_$(date +%Y%m%d_%H%M%S)"
-output_dir=./output_${param_name}
+run_name="qwen3vl_sft_${param_name}_$(date +%Y%m%d_%H%M%S)"
+output_dir=./outputs/output_${run_name}
+
+# Save config to output dir
+mkdir -p ${output_dir}
+cp $0 ${output_dir}/
+
+# Log file
+timestamp=$(date +%Y%m%d_%H%M%S)
+log_file=logs/train_log_$(hostname)_${run_name}.txt
 
 # Training arguments
 args="
@@ -74,4 +82,7 @@ args="
 torchrun --nproc_per_node=${NPROC_PER_NODE} \
          --master_addr=${MASTER_ADDR} \
          --master_port=${MASTER_PORT} \
-         ${entry_file} ${args}
+         ${entry_file} ${args} 2>&1 | tee ${log_file}
+
+# Copy log to output dir
+cp ${log_file} ${output_dir}/

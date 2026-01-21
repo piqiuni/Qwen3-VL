@@ -23,10 +23,20 @@ entry_file=qwenvl/train/train_qwen.py
 # Dataset configuration (replace with public dataset names)
 datasets="gmap_routes_shanghai"
 
+param_name=2.5_3b_3e_${batch_size}ba_${grad_accum_steps}gb_${lr}lr_wost
+
 # Output configuration
 run_name="qwen2vl-baseline"
-run_name="qwen2.5vl_3b_sft_$(date +%Y%m%d_%H%M%S)"
-output_dir=./output_2.5_3b_3e_1r5p_wost
+run_name="qwen2.5vl_3b_sft_${param_name}_$(date +%Y%m%d_%H%M%S)"
+output_dir=./outputs/output_${run_name}
+
+# Save config to output dir
+mkdir -p ${output_dir}
+cp $0 ${output_dir}/
+
+# Log file
+timestamp=$(date +%Y%m%d_%H%M%S)
+log_file=logs/train_log_$(hostname)_${run_name}.txt
 
 # Training arguments
 args="
@@ -65,4 +75,7 @@ args="
 torchrun --nproc_per_node=${NPROC_PER_NODE} \
          --master_addr=${MASTER_ADDR} \
          --master_port=${MASTER_PORT} \
-         ${entry_file} ${args}
+         ${entry_file} ${args} 2>&1 | tee ${log_file}
+
+# Copy log to output dir
+cp ${log_file} ${output_dir}/

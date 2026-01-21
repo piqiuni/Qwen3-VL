@@ -41,6 +41,11 @@ from transformers.cache_utils import Cache
 from transformers.processing_utils import Unpack
 from transformers.utils import TransformersKwargs, auto_docstring, is_torchdynamo_compiling
 from typing import Any, Callable, Optional, Union
+
+# torch.autograd.set_detect_anomaly(True)
+
+
+
 def debug_batch_diagnosis(labels, logits, input_ids, batch_size, seq_len, tokenizer_path="/home/ldl/geo_vla/Qwen3-VL-4B-Instruct"):
     """
     调试批次诊断函数，打印有效标签、坏样本、好样本以及预测输出。
@@ -88,16 +93,20 @@ def debug_batch_diagnosis(labels, logits, input_ids, batch_size, seq_len, tokeni
             print(f"    Input IDs (Head): {input_ids[idx][:20].tolist()}...")
     
     # 打印输出结果token及其解码文本
-    print(f"logits shape: {logits.shape}, value: {logits}")
+    # print(f"logits shape: {logits.shape}, value: {logits}")
     if logits is not None:
         predicted_ids = torch.argmax(logits, dim=-1)
         for i in range(min(batch_size, 2)):  # 最多打印前2个样本，避免刷屏
-            predicted_text = tokenizer.decode(predicted_ids[i], skip_special_tokens=False) if tokenizer else "No tokenizer"
-            print(f"    Predicted Tokens (IDs): {predicted_ids[i].tolist()}")
-            print(f"    Predicted Text: {predicted_text}")
+            # 只打印labels != -100的部分
+            valid_mask = (labels[i] != -100)
+            predicted_valid = predicted_ids[i][valid_mask]
+            predicted_text = tokenizer.decode(predicted_valid, skip_special_tokens=False) if tokenizer else "No tokenizer"
+            # print(f"    Predicted Tokens (Valid IDs): {predicted_valid.tolist()}")
+            print(f"    Predicted Text (Valid): {predicted_text}")
             
-            input_text = tokenizer.decode(input_ids[i], skip_special_tokens=False) if tokenizer else "No tokenizer"
-            print(f"    Input Text: {input_text}")
+            input_valid = input_ids[i][valid_mask]
+            input_text = tokenizer.decode(input_valid, skip_special_tokens=False) if tokenizer else "No tokenizer"
+            print(f"    Input Text (Valid): {input_text}")
 
 class NewQwen3VLForConditionalGeneration(Qwen3VLForConditionalGeneration):
     # @check_model_inputs
@@ -156,6 +165,7 @@ class NewQwen3VLForConditionalGeneration(Qwen3VLForConditionalGeneration):
         if labels is not None:
             debug = False
             if debug:
+                
                 batch_size = labels.shape[0]
                 seq_len = labels.shape[1]
                 tokenizer_path = "/home/ldl/geo_vla/Qwen3-VL-4B-Instruct"
@@ -229,7 +239,7 @@ class NewQwen2_5_VLForConditionalGeneration(Qwen2_5_VLForConditionalGeneration):
             if debug:
                 batch_size = input_ids.shape[0] if input_ids is not None else 0
                 seq_len = input_ids.shape[1] if input_ids is not None else 0
-                tokenizer_path = "/home/ldl/geo_vla/Qwen2.5-VL-7B-Instruct"
+                tokenizer_path = "/home/ldl/geo_vla/Qwen2.5-VL-7B-Instruct_coord_tokens"
                 debug_batch_diagnosis(labels, logits, input_ids, batch_size, seq_len, tokenizer_path)
             loss = self.loss_function(
                 logits=logits, labels=labels, vocab_size=self.config.text_config.vocab_size, **kwargs
@@ -397,6 +407,7 @@ def initialize_new_tokens_with_distribution(model, tokenizer, new_tokens):
 
 def train(attn_implementation="flash_attention_2"):
     global local_rank
+    
 
     parser = transformers.HfArgumentParser(
         (ModelArguments, DataArguments, TrainingArguments)
@@ -440,7 +451,7 @@ def train(attn_implementation="flash_attention_2"):
             model_args.model_name_or_path,
             cache_dir=training_args.cache_dir,
             attn_implementation=attn_implementation,
-            dtype=(torch.bfloat16 if training_args.bf16 else None),
+            dtype=(torch.bfloat16 if training_args.bf16 else torch.float16),
         )
         data_args.model_type = "qwen2.5vl"
     else:

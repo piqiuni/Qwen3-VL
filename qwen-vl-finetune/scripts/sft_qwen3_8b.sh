@@ -29,15 +29,24 @@ param_name=3_8b_${num_train_epochs}e_${batch_size}ba_${grad_accum_steps}gb_${lr}
 
 # Output configuration
 run_name="qwen2vl-baseline"
-run_name="qwen3vl_sft_$(date +%Y%m%d_%H%M%S)"
-output_dir=./output_${param_name}
+run_name="qwen3vl_sft_${param_name}_$(date +%Y%m%d_%H%M%S)"
+output_dir=./outputs/output_${run_name}
+
+# Save config to output dir
+mkdir -p ${output_dir}
+cp $0 ${output_dir}/
+
+# Log file
+timestamp=$(date +%Y%m%d_%H%M%S)
+log_file=logs/train_log_$(hostname)_${run_name}.txt
+
 # Training arguments
 args="
     --deepspeed ${deepspeed} \
     --model_name_or_path "${llm}" \
     --dataset_use ${datasets} \
     --data_flatten True \
-    --tune_mm_vision False \
+    --tune_mm_vision True \
     --tune_mm_mlp True \
     --tune_mm_llm True \
     --bf16 \
@@ -55,7 +64,7 @@ args="
     --learning_rate ${lr} \
     --weight_decay 0 \
     --warmup_ratio 0.03 \
-    --max_grad_norm 0.5 \
+    --max_grad_norm 1.0 \
     --lr_scheduler_type "cosine" \
     --logging_steps 1 \
     --model_max_length 8192 \
@@ -68,4 +77,7 @@ args="
 torchrun --nproc_per_node=${NPROC_PER_NODE} \
          --master_addr=${MASTER_ADDR} \
          --master_port=${MASTER_PORT} \
-         ${entry_file} ${args}
+         ${entry_file} ${args} 2>&1 | tee ${log_file}
+
+# Copy log to output dir
+cp ${log_file} ${output_dir}/
