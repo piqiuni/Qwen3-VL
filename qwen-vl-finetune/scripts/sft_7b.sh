@@ -13,10 +13,10 @@ deepspeed=./scripts/zero2.json
 llm=/home/ldl/geo_vla/Qwen2.5-VL-7B-Instruct_coord_tokens  # Using HuggingFace model ID
 
 # Training hyperparameters
-lr=2e-7
-batch_size=1
+lr=1e-5
+batch_size=3
 grad_accum_steps=16
-num_train_epochs=5
+num_train_epochs=3
 
 # Training entry point
 entry_file=qwenvl/train/train_qwen.py
@@ -37,7 +37,7 @@ cp $0 ${output_dir}/
 
 # Log file
 timestamp=$(date +%Y%m%d_%H%M%S)
-log_file=logs/train_log_$(hostname)_${run_name}.txt
+log_file="logs/train_log_$(hostname)_${run_name}.txt"
 
 # Training arguments
 args="
@@ -62,7 +62,7 @@ args="
     --save_total_limit 1 \
     --learning_rate ${lr} \
     --weight_decay 0 \
-    --warmup_ratio 0.03 \
+    --warmup_ratio 0.1 \
     --max_grad_norm 1 \
     --lr_scheduler_type "cosine" \
     --logging_steps 1 \
@@ -79,4 +79,4 @@ torchrun --nproc_per_node=${NPROC_PER_NODE} \
          ${entry_file} ${args} 2>&1 | tee ${log_file}
 
 # Copy log to output dir
-cp ${log_file} ${output_dir}/
+cp "${log_file}" "${output_dir}/"  # 双引号强制变量作为整体解析，忽略其中的 - 等特殊字符

@@ -80,4 +80,4 @@ torchrun --nproc_per_node=${NPROC_PER_NODE} \
          ${entry_file} ${args} 2>&1 | tee ${log_file}
 
 # Copy log to output dir
-cp ${log_file} ${output_dir}/
+cp "${log_file}" "${output_dir}/"  # 双引号强制变量作为整体解析，忽略其中的 - 等特殊字符
